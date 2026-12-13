@@ -451,12 +451,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="mc-step-2 mc-step-hidden">
       <div class="mc-input-group">
-        <select class="mc-loc-val mc-field">
-          <option value="" disabled selected>המרפאה בתל-אביב. האם רלוונטי עבורך?</option>
-          <option value="yes">כן, באפשרותי להגיע לתל-אביב</option>
-          <option value="no">לא, אין באפשרותי להגיע לתל אביב</option>
+        <select class="mc-interest-val mc-field">
+          <option value="" disabled selected>באיזה טיפול אתה מתעניין?</option>
+          <option value="השתלת שיניים">השתלת שיניים</option>
+          <option value="טיפולים בהרדמה מלאה">טיפולים בהרדמה מלאה</option>
+          <option value="שיקום הפה">שיקום הפה</option>
+          <option value="הרמת סינוס">הרמת סינוס</option>
+          <option value="השתלת עצם">השתלת עצם</option>
         </select>
-        <div class="mc-error-inline err-loc">נא לבחור תשובה כדי להמשיך</div>
+        <div class="mc-error-inline err-interest">נא לבחור סוג טיפול להמשך</div>
       </div>
       <div class="mc-error-box err-general"></div>
       <button type="submit" class="mc-final-action mc-btn-submit">שלח בקשה לייעוץ</button>
@@ -939,12 +942,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="mc-step-2 mc-step-hidden">
       <div class="mc-input-group">
-        <select class="mc-loc-val mc-field">
-          <option value="" disabled selected>המרפאה בתל-אביב. האם רלוונטי עבורך?</option>
-          <option value="yes">כן, באפשרותי להגיע לתל-אביב</option>
-          <option value="no">לא, אין באפשרותי להגיע לתל אביב</option>
+        <select class="mc-interest-val mc-field">
+          <option value="" disabled selected>באיזה טיפול אתה מתעניין?</option>
+          <option value="השתלת שיניים">השתלת שיניים</option>
+          <option value="טיפולים בהרדמה מלאה">טיפולים בהרדמה מלאה</option>
+          <option value="שיקום הפה">שיקום הפה</option>
+          <option value="הרמת סינוס">הרמת סינוס</option>
+          <option value="השתלת עצם">השתלת עצם</option>
         </select>
-        <div class="mc-error-inline err-loc">נא לבחור תשובה כדי להמשיך</div>
+        <div class="mc-error-inline err-interest">נא לבחור סוג טיפול להמשך</div>
       </div>
       <div class="mc-error-box err-general"></div>
       <button type="submit" class="mc-final-action mc-btn-submit">שלח בקשה לייעוץ</button>
@@ -1139,12 +1145,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="mc-step-2 mc-step-hidden">
       <div class="mc-input-group">
-        <select class="mc-loc-val mc-field">
-          <option value="" disabled selected>המרפאה בתל-אביב. האם רלוונטי עבורך?</option>
-          <option value="yes">כן, באפשרותי להגיע לתל-אביב</option>
-          <option value="no">לא, אין באפשרותי להגיע לתל אביב</option>
+        <select class="mc-interest-val mc-field">
+          <option value="" disabled selected>באיזה טיפול אתה מתעניין?</option>
+          <option value="השתלת שיניים">השתלת שיניים</option>
+          <option value="טיפולים בהרדמה מלאה">טיפולים בהרדמה מלאה</option>
+          <option value="שיקום הפה">שיקום הפה</option>
+          <option value="הרמת סינוס">הרמת סינוס</option>
+          <option value="השתלת עצם">השתלת עצם</option>
         </select>
-        <div class="mc-error-inline err-loc">נא לבחור תשובה כדי להמשיך</div>
+        <div class="mc-error-inline err-interest">נא לבחור סוג טיפול להמשך</div>
       </div>
       <div class="mc-error-box err-general"></div>
       <button type="submit" class="mc-final-action mc-btn-submit">שלח בקשה לייעוץ</button>
@@ -1223,7 +1232,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             const btnNext = wrapper.querySelector('.mc-next-action');
             const nameInp = wrapper.querySelector('.mc-name-val');
             const phoneInp = wrapper.querySelector('.mc-phone-val');
-            const selectLoc = wrapper.querySelector('.mc-loc-val');
+            const selectInterest = wrapper.querySelector('.mc-interest-val');
             const honey = wrapper.querySelector('.form-field-aux');
             const errGeneral = wrapper.querySelector('.err-general');
 
@@ -1280,12 +1289,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     return;
                 }
                 clearErrors();
-                if (!selectLoc.value) {
-                    wrapper.querySelector('.err-loc').style.display = 'block';
-                    return;
-                }
-                if (selectLoc.value === "no") {
-                    if (errGeneral) { errGeneral.innerText = "השירות ניתן בתל אביב בלבד."; errGeneral.style.display = 'block'; }
+                if (!selectInterest.value) {
+                    wrapper.querySelector('.err-interest').style.display = 'block';
                     return;
                 }
                 const btnFinal = wrapper.querySelector('.mc-final-action');
@@ -1304,6 +1309,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 const data = {
                     full_name: nameInp.value,
                     phone_number: phoneInp.value,
+                    interest: selectInterest.value,
                     brand: "Mediclinic",
                     event_id: eventID,
                     user_ip: ip,
