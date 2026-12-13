@@ -44,7 +44,12 @@ export default async function handler(req, res) {
   if (country && region) headers['x-forwarded-countryregion'] = `${country}-${region}`;
   const lat = h['x-vercel-ip-latitude'];
   const lng = h['x-vercel-ip-longitude'];
-  const city = h['x-vercel-ip-city'] ? decodeURIComponent(h['x-vercel-ip-city']) : '';
+  // Header values must be plain ASCII, or fetch() throws and the tag fails to
+  // load. Keep Vercel's percent-encoded city when it has special characters.
+  const rawCity = h['x-vercel-ip-city'] || '';
+  let city = '';
+  try { city = decodeURIComponent(rawCity); } catch { city = rawCity; }
+  if (/[^\x20-\x7e]/.test(city)) city = rawCity;
   if (lat && lng) headers['x-forwarded-geolocation'] = `latlong=${lat},${lng};city=${city}`;
 
   const hasBody = !['GET', 'HEAD'].includes(req.method);
