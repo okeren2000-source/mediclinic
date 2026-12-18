@@ -3,7 +3,10 @@ const ALLOWED_ORIGINS = [
   'https://lp.lasertips.co.il',
 ];
 
-const ZAPIER_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/1070512/orsvzq8/';
+// Set in Vercel project env vars. Never commit the webhook URL: this repo is public.
+const ZAPIER_WEBHOOK = process.env.ZAPIER_WEBHOOK_URL;
+// Optional shared secret, sent to Zapier as `lead_secret`; the Zap's Filter step should require it.
+const LEAD_SECRET = process.env.LEAD_SECRET;
 const RECAPTCHA_SECRET = process.env.RECAPTCHA_SECRET_KEY;
 const RECAPTCHA_SCORE_THRESHOLD = 0.5;
 
@@ -28,7 +31,26 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 
-  const { recaptcha_token, ...rest } = req.body;
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+  const { recaptcha_token, lead_secret: _ignored, ...rest } = body || {};
+
+  const name = String(rest.full_name || '').trim();
+  const phone = String(rest.phone_number || '').trim();
+  const interest = String(rest.interest || '').trim();
+
+  // Mirror the client-side rules so empty or malformed leads never reach Zapier.
+  if (name.split(/\s+/).filter(w => w.length >= 2).length < 2) {
+    return res.status(422).json({ error: 'Invalid name' });
+  }
+  if (!/^05\d{8}$/.test(phone) && !/^0[234789]\d{7}$/.test(phone)) {
+    return res.status(422).json({ error: 'Invalid phone' });
+  }
+  if (!interest) {
+    return res.status(422).json({ error: 'Missing interest' });
+  }
 
   const verifyRes = await fetch(
     `https://www.google.com/recaptcha/api/siteverify?secret=${RECAPTCHA_SECRET}&response=${recaptcha_token}`,
@@ -39,6 +61,13 @@ export default async function handler(req, res) {
   if (!captcha.success || captcha.score < RECAPTCHA_SCORE_THRESHOLD) {
     return res.status(400).json({ error: 'reCAPTCHA verification failed' });
   }
+
+  if (!ZAPIER_WEBHOOK) {
+    console.error('ZAPIER_WEBHOOK_URL is not set');
+    return res.status(500).json({ error: 'Server misconfigured' });
+  }
+
+  if (LEAD_SECRET) rest.lead_secret = LEAD_SECRET;
 
   const zapierRes = await fetch(ZAPIER_WEBHOOK, {
     method: 'POST',
