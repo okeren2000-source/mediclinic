@@ -31,6 +31,8 @@ export default async function handler(req, res) {
   const incoming = new URL(req.url, 'http://localhost');
   const subPath = incoming.searchParams.get('gtgpath') || '';
   incoming.searchParams.delete('gtgpath');
+  // Vercel also passes the rewrite's own "path" value along; it is not Google's.
+  if (incoming.searchParams.get('path') === subPath) incoming.searchParams.delete('path');
   const qs = incoming.searchParams.toString();
   const target = `${UPSTREAM}${MEASUREMENT_PATH}/${subPath}${qs ? `?${qs}` : ''}`;
 
