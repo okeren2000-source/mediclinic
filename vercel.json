@@ -9,8 +9,8 @@
       "destination": "/api/gtg"
     },
     {
-      "source": "/metrics/:path*",
-      "destination": "/api/gtg?gtgpath=:path*"
+      "source": "/metrics/:path(.*)",
+      "destination": "/api/gtg?gtgpath=:path"
     },
     {
       "source": "/mediclinic-lng",

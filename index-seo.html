@@ -72,7 +72,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 -->
 
 <!-- Google tag (gtag.js) -->
-<script async src="/metrics/" data-cookieconsent="ignore"></script>
+<script async src="/metrics/" data-cookieconsent="ignore" onerror="var s=document.createElement('script');s.async=true;s.setAttribute('data-cookieconsent','ignore');s.src='https://www.googletagmanager.com/gtag/js?id=AW-801835270';document.head.appendChild(s)"></script>
 <script data-cookieconsent="ignore">
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -1331,6 +1331,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     return;
                 }
                 const btnFinal = wrapper.querySelector('.mc-final-action');
+                const finalText = btnFinal.innerText;
                 btnFinal.disabled = true;
                 btnFinal.innerText = 'מאמת...';
                 let token = "";
@@ -1338,11 +1339,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 let ip = "";
                 try { const res = await fetch('https://api.ipify.org?format=json'); ip = (await res.json()).ip; } catch (err) {}
                 const eventID = generateEventID();
-                const timestamp = Math.floor(Date.now() / 1000);
+                const timestamp = Date.now();
+                const fbpMatch = document.cookie.match(/(?:^|; )_fbp=([^;]+)/);
                 const currentFbclid = wrapper.querySelector('.kl-fbclid-val').value || getParam('fbclid');
-                if (typeof fbq === 'function') {
-                    fbq('trackCustom', 'Track_Mediclinic', { content_name: 'Mediclinic' }, { eventID: eventID });
-                }
                 const data = {
                     full_name: nameInp.value,
                     phone_number: phoneInp.value,
@@ -1355,22 +1354,40 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     page_url: window.location.href,
                     fbclid: currentFbclid,
                     fbc: currentFbclid ? `fb.1.${timestamp}.${currentFbclid}` : "",
+                    fbp: fbpMatch ? decodeURIComponent(fbpMatch[1]) : "",
                     gclid: wrapper.querySelector('.kl-gclid-val').value || getParam('gclid'),
                     utm_source: wrapper.querySelector('.kl-utm-src').value,
                     utm_medium: wrapper.querySelector('.kl-utm-med').value,
                     utm_campaign: wrapper.querySelector('.kl-utm-camp').value
                 };
                 fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-                .then(() => {
+                .then((r) => {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
                     bumpSubmitCount();
                     form.style.display = 'none';
                     wrapper.querySelector('.mc-thanks-msg').style.display = 'block';
+                    if (typeof fbq === 'function') {
+                        fbq('trackCustom', 'Track_Mediclinic', { content_name: 'Mediclinic' }, { eventID: eventID });
+                    }
                     if (typeof gtag === 'function') {
                         let p = phoneInp.value;
                         if (p.startsWith('0')) p = '972' + p.substring(1);
                         gtag('set', 'user_data', { 'phone_number': '+' + p });
                         gtag('event', 'conversion', {'send_to': 'AW-945448113/IsHACIHe51wQscnpwgM'});
                     }
+                })
+                .catch(() => {
+                    if (form.style.display === 'none') return;
+                    btnFinal.disabled = false;
+                    btnFinal.innerText = finalText;
+                    let errSend = wrapper.querySelector('.err-send');
+                    if (!errSend) {
+                        errSend = document.createElement('div');
+                        errSend.className = 'mc-error-inline err-send';
+                        errSend.innerText = 'השליחה לא הושלמה. נסו שוב או התקשרו אלינו';
+                        btnFinal.insertAdjacentElement('afterend', errSend);
+                    }
+                    errSend.style.display = 'block';
                 });
             }, { capture: true });
             form.submit = function() { return false; };
