@@ -34,9 +34,9 @@ export default async function handler(req, res) {
   const qs = incoming.searchParams.toString();
   const target = `${UPSTREAM}${MEASUREMENT_PATH}/${subPath}${qs ? `?${qs}` : ''}`;
 
-  // Google also loads a second tag file (Analytics) from an encoded path. Measurement
-  // requests can use encoded paths too, so only trust the browser's "script" marker.
-  const isEncodedScript = !qs && /^[\w-]{20,}$/.test(subPath) && req.headers['sec-fetch-dest'] === 'script';
+  // Google also loads a second tag file (Analytics) from a short encoded path. Encoded
+  // measurement requests are far longer, and only a JavaScript answer is ever stored.
+  const isEncodedScript = !qs && /^[\w-]{20,80}$/.test(subPath);
   const isScript = req.method === 'GET'
     && ((subPath === '' && !qs) || subPath === 'gtag/js' || isEncodedScript);
 
